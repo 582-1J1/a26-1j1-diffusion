@@ -5,7 +5,21 @@
 
 ## Calendrier des activités (ordre chronologique inverse : du plus récent au plus ancien)
 
-### ÉTAPE #3 : Produire et programmer l’algorithme d’une animation intégrant des fonctions et des contrôles temporels
+## ÉTAPE #4 : Produire et programmer l’algorithme d’une application interactive simple intégrant des structures de données et des boucles de programmation et examiner les caractéristiques de l’industrie du jeu vidéo 
+
+**Séance 27** 
+- Continuation de la séance 26
+- Détecter la fin de la partie et afficher l'écran de résultats
+- Bouton `Rejouer` (bogue visuel à corriger au prochain cours)
+
+**Séance 26** 
+- Continuation de la séance 25
+- Attraper une luciole (modifier le tableau des lucioles)
+- Ajouter le son d'interactivité du jeu
+
+**Séance 25** 
+- Continuation de la séance 24
+- Détection de collision (entre deux objets rectangulaires)
 
 **Séance 24** 
 - Continuation de la séance 23
@@ -17,6 +31,8 @@
 
 **Séance 22** 
 - Cours annulé (grève étudiante).
+
+### ÉTAPE #3 : Produire et programmer l’algorithme d’une animation intégrant des fonctions et des contrôles temporels
 
 **Séance 21** 
 - Cours annulé (grève étudiante).
@@ -60,7 +76,6 @@
 - Exemple de programmation : [loto649](seance13/loto649/)
 - Exemple de programmation (pas commencé) : [jardin-lucioles](seance13/jardin-lucioles/)
 - Travail de classe : [Le panneau du sentier](seance13/pratique/panneau-sentier.md)
-
 
 ### ÉTAPE #2 : Produire et programmer l'algorithme d'une application simple intégrant des éléments visuels et des traitements conditionnels
 
