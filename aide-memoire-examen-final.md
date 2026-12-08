@@ -188,17 +188,17 @@ Par exemple, une condition `if...else` peut choisir la couleur d'un bouton :
 let couleur;
 
 if (langue === "fr") {
-    couleur = "jaune";
+    couleur = "orange";
 }
 else {
-    couleur = "grise";
+    couleur = "gray";
 }
 ```
 
 La même décision peut s'écrire avec un ternaire :
 
 ```javascript
-let couleur = (langue === "fr") ? "jaune" : "grise";
+let couleur = (langue === "fr") ? "orange" : "gray";
 ```
 
 Une instruction `if...else` détermine quelles instructions exécuter. L'opérateur ternaire, lui, est une **expression** : il produit une valeur. Cette valeur peut donc être affectée à une variable ou passée directement à une fonction :
@@ -1278,4 +1278,3 @@ La même idée s'applique à l'animation du personnage d'introduction. Utiliser 
    - Qu'arrive-t-il si le joueur sort de l'écran ?
    - Qu'arrive-t-il s'il n'y a plus de lucioles ?
    - Qu'arrive-t-il si deux objets se chevauchent exactement ?
-
