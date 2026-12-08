@@ -164,7 +164,12 @@ function gererClic(evt) {
  * @returns {boolean} true si le clic est sur le bouton, false sinon.
  */
 function estSurBouton(pointeur, bouton) {
-    if(!bouton) return false;
+    // Si bouton n'a pas encore été dessiné (sa valeur est undefined) on quitte
+    // la fonction sans rien faire (et on retourne false évidement)
+    if(!bouton) {
+        return false;
+    }
+    
     let x = pointeur.offsetX;
     let y = pointeur.offsetY;
 

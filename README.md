@@ -7,6 +7,26 @@
 
 ## ÉTAPE #4 : Produire et programmer l’algorithme d’une application interactive simple intégrant des structures de données et des boucles de programmation et examiner les caractéristiques de l’industrie du jeu vidéo 
 
+>[Aide-mémoire/résumé de la matière - pour vous préparez à l'examen](aide-memoire-examen-final.md)
+
+**Séance 32** (17 décembre 2026)
+- Examen final : présence en classe obligatoire ! 
+
+**Séance 31** (15 décembre)
+- Production TP/Volet #2 
+
+**Séance 30** (10 décembre)
+- Production TP/Volet #2 
+
+**Séance 29** (8 décembre)
+- Production TP/Volet #2 
+
+**Séance 28** 
+- Continuation de la séance 27
+- Meilleure gestion des boutons cliquables (chaque bouton est représenté par un objet ; fonction générique de détection du clic sur un bouton)
+- Obtenir les dimensions des images dynamiquement
+- Internationalisation du jeu (i18n)
+
 **Séance 27** 
 - Continuation de la séance 26
 - Détecter la fin de la partie et afficher l'écran de résultats

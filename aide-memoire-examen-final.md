@@ -14,6 +14,7 @@
 8. [Minuteries et boucle de jeu](#minuteries-et-boucle-de-jeu)
 9. [Gestion des ressources](#gestion-des-ressources)
 10. [Concepts appliqués au jeu](#concepts-appliqués-au-jeu)
+11. [Séance 28 : boutons, internationalisation et dimensions des images](#séance-28-boutons-internationalisation-et-dimensions-des-images)
 
 ---
 
@@ -172,6 +173,46 @@ else {
 }
 ```
 
+### Opérateur ternaire : choisir une valeur
+L'opérateur ternaire est une façon compacte de choisir une valeur selon une condition. Il s'écrit avec trois parties :
+
+```javascript
+condition ? valeurSiVrai : valeurSiFaux
+```
+
+Le programme évalue d'abord la condition. Si elle vaut `true`, l'expression prend la valeur située après `?`. Sinon, elle prend la valeur située après `:`.
+
+Par exemple, une condition `if...else` peut choisir la couleur d'un bouton :
+
+```javascript
+let couleur;
+
+if (langue === "fr") {
+    couleur = "jaune";
+}
+else {
+    couleur = "grise";
+}
+```
+
+La même décision peut s'écrire avec un ternaire :
+
+```javascript
+let couleur = (langue === "fr") ? "jaune" : "grise";
+```
+
+Une instruction `if...else` détermine quelles instructions exécuter. L'opérateur ternaire, lui, est une **expression** : il produit une valeur. Cette valeur peut donc être affectée à une variable ou passée directement à une fonction :
+
+```javascript
+contexte.fillText(
+    langue === "fr" ? "JOUER" : "PLAY",
+    CENTRE,
+    MILIEU
+);
+```
+
+Le ternaire est utile lorsqu'il faut choisir entre deux valeurs simples. Pour plusieurs instructions ou plusieurs décisions distinctes, un `if...else` reste souvent plus clair. Évitez également d'imbriquer plusieurs ternaires au début : cela rend la lecture plus difficile.
+
 ---
 
 ## Tableaux (Arrays)
@@ -307,6 +348,23 @@ console.log(joueur["x"]);        // 100
 console.log(joueur["largeur"]);  // 56
 joueur["x"] = 150;               // Modifier la valeur
 ```
+
+La notation avec crochets peut aussi utiliser une variable comme nom de propriété. C'est essentiel lorsque le nom de la propriété n'est connu qu'au moment de l'exécution :
+
+```javascript
+let langue = "fr";
+let textes = {
+    fr: { boutonJouer: "JOUER" },
+    en: { boutonJouer: "PLAY" }
+};
+
+console.log(textes[langue].boutonJouer); // "JOUER"
+
+langue = "en";
+console.log(textes[langue].boutonJouer); // "PLAY"
+```
+
+Ici, `textes[langue]` signifie « accéder à la propriété dont le nom est contenu dans la variable `langue` ». Si `langue` vaut `"en"`, le programme lit `textes.en`. À l'inverse, `textes.langue` chercherait une propriété qui s'appelle littéralement `langue`. Les crochets conviennent donc à un choix variable, comme la langue de l'interface; le point est pratique lorsque le nom de propriété est fixe.
 
 ### Ajouter de nouvelles propriétés
 ```javascript
@@ -767,16 +825,21 @@ let joueurAnimationIntro = {
 
 function animerPersonnage() {
     contexte.drawImage(imgJoueur, joueurAnimationIntro.x, joueurAnimationIntro.y);
+    // Utiliser les dimensions réelles de l'image chargée
+    joueurAnimationIntro.largeur = imgJoueur.width;
+    joueurAnimationIntro.hauteur = imgJoueur.height;
     
     // Déplacer selon la direction
     if (joueurAnimationIntro.dir === "droite") {
-        if (joueurAnimationIntro.x < LARGEUR_CANVAS - LARGEUR_JOUEUR) {
+        if (joueurAnimationIntro.x < LARGEUR_CANVAS - joueurAnimationIntro.largeur) {
             joueurAnimationIntro.x += 2;
         }
         else {
             joueurAnimationIntro.dir = "bas";  // Changer de direction
         }
     }
+    // Les autres côtés utilisent aussi joueurAnimationIntro.largeur et
+    // joueurAnimationIntro.hauteur pour ne pas dépasser le Canvas.
     // ... autres directions ...
 }
 ```
@@ -787,14 +850,19 @@ const NB_LUCIOLES = 15;
 let lucioles = [];
 
 function initialiserPartieJeu() {
+    joueur.largeur = imgJoueur.width;
+    joueur.hauteur = imgJoueur.height;
+    joueur.x = CENTRE - joueur.largeur / 2;
+    joueur.y = MILIEU - joueur.hauteur / 2;
+
     // Générer NB_LUCIOLES lucioles à des positions aléatoires
     while (lucioles.length < NB_LUCIOLES) {
         let uneLuciole = {
-            x: Math.floor(Math.random() * (LARGEUR_CANVAS - LARGEUR_LUCIOLE)),
-            y: Math.floor(Math.random() * (HAUTEUR_CANVAS - HAUTEUR_LUCIOLE)),
-            largeur: LARGEUR_LUCIOLE,
-            hauteur: HAUTEUR_LUCIOLE
+            largeur: imgLuciole.width,
+            hauteur: imgLuciole.height
         };
+        uneLuciole.x = Math.floor(Math.random() * (LARGEUR_CANVAS - uneLuciole.largeur));
+        uneLuciole.y = Math.floor(Math.random() * (HAUTEUR_CANVAS - uneLuciole.hauteur));
         
         // S'assurer qu'elle ne commence pas en collision avec le joueur
         if (sontEnCollision(joueur, uneLuciole) === false) {
@@ -924,33 +992,198 @@ function deplacerJoueur() {
     joueur.x -= VITESSE;  // ou +=, ou y...
     
     // Limiter à l'intérieur du canvas
-    joueur.x = Math.max(0, Math.min(joueur.x, LARGEUR_CANVAS - LARGEUR_JOUEUR));
-    joueur.y = Math.max(0, Math.min(joueur.y, HAUTEUR_CANVAS - HAUTEUR_JOUEUR));
+    joueur.x = Math.max(0, Math.min(joueur.x, LARGEUR_CANVAS - joueur.largeur));
+    joueur.y = Math.max(0, Math.min(joueur.y, HAUTEUR_CANVAS - joueur.hauteur));
     
     // math.max(0, x) → au minimum 0
     // math.min(x, max) → au maximum max
 }
 ```
 
-### Dessin d'un bouton
+## Séance 28, boutons, internationalisation et dimensions des images
+
+#### Représenter un bouton par un objet
+Un bouton dessiné dans le Canvas est une zone rectangulaire. Pour pouvoir vérifier plus tard si un clic se trouve dans cette zone, la fonction qui dessine le bouton retourne aussi un objet contenant sa position et ses dimensions :
+
 ```javascript
 function dessinerBouton(x, y, largeur, hauteur, couleurFond, couleurTexte, texte) {
-    // Rectangle de fond
     contexte.fillStyle = couleurFond;
     contexte.fillRect(x, y, largeur, hauteur);
-    
-    // Texte du bouton
+
     contexte.fillStyle = couleurTexte;
-    contexte.font = "20px Eater, sans-serif";
-    contexte.textAlign = "center";
-    contexte.textBaseline = "middle";
     contexte.fillText(texte, x + largeur / 2, y + hauteur / 2);
+
+    // Retourner les coordonnées et les dimensions de la zone cliquable
+    return { x, y, largeur, hauteur };
+}
+```
+
+Le résultat est un objet comme `{ x: 350, y: 350, largeur: 100, hauteur: 60 }`. On peut le garder dans une variable pour le réutiliser lors du clic :
+
+```javascript
+let btnJouer;
+
+function dessinerIntro() {
+    // ...
+    btnJouer = dessinerBouton(
+        CENTRE - 50, HAUTEUR_CANVAS - 150, 100, 60,
+        "gold", "black", "JOUER"
+    );
+}
+```
+
+Une fonction générique reçoit l'événement de clic et l'objet du bouton. Elle compare les coordonnées du clic (`offsetX`, `offsetY`) aux limites du rectangle :
+
+```javascript
+function estSurBouton(pointeur, bouton) {
+    if (!bouton) {
+        return false;
+    }
+
+    let x = pointeur.offsetX;
+    let y = pointeur.offsetY;
+
+    return x > bouton.x
+        && x < bouton.x + bouton.largeur
+        && y > bouton.y
+        && y < bouton.y + bouton.hauteur;
 }
 
-// Utilisation
-dessinerBouton(CENTRE - 50, HAUTEUR_CANVAS - 150, 100, 60, 
-               "rgb(193, 157, 49)", "#2e2e2e", "JOUER");
+function gererClic(evt) {
+    if (etatJeu === "intro" && estSurBouton(evt, btnJouer)) {
+        etatJeu = "partie";
+        initialiserPartieJeu();
+    }
+}
 ```
+
+Cette approche évite de répéter les calculs des limites pour chaque bouton. La même fonction `estSurBouton` peut vérifier le bouton **JOUER**, **REJOUER** ou un bouton de langue : on lui passe simplement l'objet correspondant. Dans cet exemple, les comparaisons strictes (`>` et `<`) excluent exactement le bord du rectangle.
+
+#### Séparer les textes de l'interface pour changer de langue
+L'internationalisation (souvent abrégée **i18n**) consiste ici à regrouper les textes de l'interface par langue, au lieu de les écrire directement à chaque endroit où ils sont affichés :
+
+```javascript
+let langue = "fr";
+
+const textes = {
+    fr: {
+        titre: "Le jardin des lucioles",
+        boutonJouer: "JOUER",
+        boutonRejouer: "Rejouer",
+        score: "Décompte",
+        luciolesRestantes: "Lucioles restantes"
+    },
+    en: {
+        titre: "The Firefly Garden",
+        boutonJouer: "PLAY",
+        boutonRejouer: "Play Again",
+        score: "Score",
+        luciolesRestantes: "Remaining Fireflies"
+    },
+    cr: {
+        titre: "Kwâhkwâhkocês-mîkiwâhp",
+        boutonJouer: "MÊTÂTÂ",
+        boutonRejouer: "Mêtâtâ êkwa",
+        score: "Wâhyaw",
+        luciolesRestantes: "Kwâhkwâhkocêsak iskwa"
+    }
+};
+```
+
+On récupère ensuite le texte voulu avec la langue sélectionnée et le nom de la propriété :
+
+```javascript
+contexte.fillText(textes[langue].titre, CENTRE, MILIEU);
+btnJouer = dessinerBouton(
+    CENTRE - 50, HAUTEUR_CANVAS - 150, 100, 60,
+    "gold", "black", textes[langue].boutonJouer
+);
+```
+
+La première paire de crochets sélectionne une langue (`textes["fr"]` ou `textes["en"]`); le point suivant sélectionne un texte précis dans cette langue. Ainsi, les fonctions qui dessinent l'interface restent les mêmes : en changeant `langue`, elles affichent les valeurs de l'autre ensemble de textes. C'est une application pratique des objets comme regroupements de données et de la syntaxe des crochets pour accéder à une propriété dont le nom varie.
+
+Les clics sur les boutons de langue changent cette variable :
+
+```javascript
+if (etatJeu === "intro" && estSurBouton(evt, btnFr)) {
+    langue = "fr";
+}
+if (etatJeu === "intro" && estSurBouton(evt, btnEn)) {
+    langue = "en";
+}
+if (etatJeu === "intro" && estSurBouton(evt, btnCr)) {
+    langue = "cr";
+}
+```
+
+#### Utiliser le ternaire pour signaler la langue active
+On peut donner une couleur différente au bouton de la langue choisie. Pour chaque bouton, il faut choisir entre deux couleurs. C'est un cas adapté à l'opérateur ternaire, qui **produit** la couleur à utiliser :
+
+```javascript
+const couleurInactive = "#5d5d5d";
+const couleurActive = "#ddc212";
+
+let couleurFr = langue === "fr" ? couleurActive : couleurInactive;
+let couleurEn = langue === "en" ? couleurActive : couleurInactive;
+let couleurCr = langue === "cr" ? couleurActive : couleurInactive;
+```
+
+La lecture est : « si `langue === "fr"` est vrai, `couleurFr` reçoit `couleurActive`; sinon, elle reçoit `couleurInactive` ». Le ternaire peut aussi être passé directement comme argument :
+
+```javascript
+btnFr = dessinerBouton(
+    LARGEUR_CANVAS - 150, HAUTEUR_CANVAS - 50, 40, 40,
+    langue === "fr" ? couleurActive : couleurInactive,
+    "white",
+    "FR"
+);
+btnEn = dessinerBouton(
+    LARGEUR_CANVAS - 100, HAUTEUR_CANVAS - 50, 40, 40,
+    langue === "en" ? couleurActive : couleurInactive,
+    "white",
+    "EN"
+);
+btnCr = dessinerBouton(
+    LARGEUR_CANVAS - 50, HAUTEUR_CANVAS - 50, 40, 40,
+    langue === "cr" ? couleurActive : couleurInactive,
+    "white",
+    "CR"
+);
+```
+
+Ce qui se trouve avant `?` est le test; les expressions entre `?` et `:` donnent les deux valeurs possibles. Le résultat est une seule valeur, ici une couleur, que JavaScript transmet à `dessinerBouton`. Chaque bouton compare `langue` à son propre code : un seul bouton reçoit donc la couleur active.
+
+#### Utiliser les dimensions réelles des images
+Une image chargée possède les propriétés `width` et `height`, qui donnent sa largeur et sa hauteur intrinsèques en pixels. Comme l'initialisation du jeu se fait après le chargement de la fenêtre, ces dimensions sont disponibles dans le jeu :
+
+```javascript
+joueur.largeur = imgJoueur.width;
+joueur.hauteur = imgJoueur.height;
+
+let uneLuciole = {
+    largeur: imgLuciole.width,
+    hauteur: imgLuciole.height
+};
+```
+
+On réutilise ces valeurs pour placer et déplacer les objets correctement :
+
+```javascript
+joueur.x = CENTRE - joueur.largeur / 2;
+joueur.y = MILIEU - joueur.hauteur / 2;
+
+uneLuciole.x = Math.floor(
+    Math.random() * (LARGEUR_CANVAS - uneLuciole.largeur)
+);
+uneLuciole.y = Math.floor(
+    Math.random() * (HAUTEUR_CANVAS - uneLuciole.hauteur)
+);
+
+joueur.x = Math.max(0, Math.min(joueur.x, LARGEUR_CANVAS - joueur.largeur));
+joueur.y = Math.max(0, Math.min(joueur.y, HAUTEUR_CANVAS - joueur.hauteur));
+```
+
+La même idée s'applique à l'animation du personnage d'introduction. Utiliser les dimensions de l'image évite de répéter des tailles fixées à la main dans le code. Si le fichier image est remplacé par une autre version de taille différente, le positionnement, les limites de déplacement et les collisions peuvent continuer d'utiliser ses dimensions réelles. Il faut toutefois attendre que l'image soit chargée avant de lire ses dimensions.
 
 ---
 
